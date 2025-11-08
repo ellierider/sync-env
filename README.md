@@ -243,4 +243,6 @@ cd ~/projects/app2 && sync-env app2 prd --project-id=xxx
 
 ## License
 
-This is a demonstration project for environment configuration management.
+This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+
+See the [LICENSE](./LICENSE) file for full details.
