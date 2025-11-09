@@ -72,6 +72,9 @@ sync-env myapp prd --project-id=your-project-id
 # Push local .env to Secret Manager (initial setup)
 # Note: Non-local environments require confirmation
 sync-env myapp stg --project-id=your-project-id --push
+
+# Check for keys in .env that are missing from .env.example
+sync-env --check-example
 ```
 
 **Environment-Specific Files**:
@@ -110,6 +113,33 @@ sync-env myapp local --project-id=your-project-id
 4. **Fetches secrets**: Gets values from Google Secret Manager for each key
 5. **Updates local file**: Writes final values to `.env` (or environment-specific file)
 6. **Reports status**: Shows which keys were updated, added, or missing
+
+### Validating .env.example
+
+Keep your `.env.example` file up to date with the `--check-example` flag:
+
+```bash
+sync-env --check-example
+```
+
+This compares your `.env` file against `.env.example` and lists any keys that exist in `.env` but are missing from `.env.example`. This helps ensure your example file stays current as your project evolves.
+
+**Example output:**
+```
+🔍 Checking for keys in .env that are missing from .env.example...
+
+⚠️  Found 2 key(s) in .env that are missing from .env.example:
+
+  - NEW_API_KEY=abc123...
+  - FEATURE_FLAG=true
+
+💡 Consider adding these keys to .env.example to keep it up to date.
+```
+
+You can also check environment-specific files:
+```bash
+sync-env --check-example --env-path .env.dev
+```
 
 ### Value Priority (Highest to Lowest)
 

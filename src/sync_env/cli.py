@@ -268,6 +268,41 @@ class EnvSyncer:
                 f.write(f"{key}={value}\n")
         print(f"💾 Saved to {filepath}")
 
+    def check_example(self, env_path=".env", example_path=".env.example"):
+        """Check for keys in .env that are missing from .env.example"""
+        print(f"🔍 Checking for keys in {env_path} that are missing from {example_path}...")
+
+        # Parse both files
+        env_vars = self.parse_env_file(env_path)
+        example_vars = self.parse_env_file(example_path)
+
+        if not env_vars:
+            print(f"❌ No .env file found at {env_path}")
+            return False
+
+        if not example_vars:
+            print(f"❌ No .env.example file found at {example_path}")
+            return False
+
+        # Find keys in .env that are missing from .env.example
+        missing_keys = sorted([key for key in env_vars if key not in example_vars])
+
+        if not missing_keys:
+            print(f"✅ All keys in {env_path} are present in {example_path}")
+            return True
+
+        # Display missing keys
+        print(f"\n⚠️  Found {len(missing_keys)} key(s) in {env_path} that are missing from {example_path}:\n")
+        for key in missing_keys:
+            value = env_vars[key]
+            # Show a preview of the value (truncated if too long)
+            preview = value if len(value) <= 50 else value[:50] + "..."
+            print(f"  - {key}={preview}")
+
+        print(f"\n💡 Consider adding these keys to {example_path} to keep it up to date.")
+
+        return True
+
     def push_env(self, app_name, environment, env_path=".env"):
         """Push local .env values to Secret Manager (for initial setup)"""
         env_vars = self.parse_env_file(env_path)
@@ -324,14 +359,30 @@ class EnvSyncer:
 
 def main():
     parser = argparse.ArgumentParser(description='Sync .env files with Google Secret Manager')
-    parser.add_argument('app', help='Application name')
-    parser.add_argument('environment', help='Environment (local/dev/stg/pre/prd)')
-    parser.add_argument('--project-id', required=True, help='Google Cloud project ID')
+    parser.add_argument('app', nargs='?', help='Application name')
+    parser.add_argument('environment', nargs='?', help='Environment (local/dev/stg/pre/prd)')
+    parser.add_argument('--project-id', help='Google Cloud project ID')
     parser.add_argument('--env-path', default=None, help='Path to .env file (default: auto-detect based on environment)')
     parser.add_argument('--example-path', default='.env.example', help='Path to .env.example file')
     parser.add_argument('--push', action='store_true', help='Push local .env to Secret Manager')
+    parser.add_argument('--check-example', action='store_true', help='List keys in .env that are missing from .env.example')
 
     args = parser.parse_args()
+
+    # Handle --check-example flag (doesn't require app, environment, or project-id)
+    if args.check_example:
+        # Use default .env path if not specified
+        env_path = args.env_path if args.env_path else '.env'
+        # Create a minimal syncer instance (project_id not needed for check_example)
+        syncer = EnvSyncer(project_id='dummy')
+        syncer.check_example(env_path, args.example_path)
+        return
+
+    # For other operations, require app, environment, and project-id
+    if not args.app or not args.environment:
+        parser.error("app and environment are required unless using --check-example")
+    if not args.project_id:
+        parser.error("--project-id is required unless using --check-example")
 
     # Determine env file path based on environment if not explicitly provided
     if args.env_path is None:

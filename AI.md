@@ -54,6 +54,7 @@ See `src/er_secrets_manager/cli.py` for full implementation.
   - `get_secret_value()` - Fetches secrets from Google Secret Manager
   - `sync_env()` - Main sync logic (download secrets to local .env)
   - `push_env()` - Uploads local .env values to Secret Manager
+  - `check_example()` - Validates that .env keys are documented in .env.example
   - `write_env_file()` - Writes sorted key-value pairs to .env file
 - `main()` - CLI entry point with argparse
 
@@ -125,6 +126,9 @@ sync-env myapp prd --project-id=your-project-id
 # Push existing .env to Secret Manager (initial setup)
 # Note: Non-local environments require confirmation
 sync-env myapp stg --project-id=your-project-id --push
+
+# Check for keys in .env that are missing from .env.example
+sync-env --check-example
 ```
 
 **Environment-Specific Files**: The tool automatically creates the correct file for each environment:
@@ -147,6 +151,42 @@ sync-env myapp prd \
     --env-path=/var/www/myapp/.env \
     --example-path=/var/www/myapp/.env.example
 ```
+
+### Validating .env.example
+
+Keep your `.env.example` file up to date with the `--check-example` flag. This is useful for ensuring documentation stays current as projects evolve:
+
+```bash
+# Check default .env against .env.example
+sync-env --check-example
+
+# Check environment-specific files
+sync-env --check-example --env-path .env.dev
+sync-env --check-example --env-path .env.prd
+```
+
+**What it does:**
+- Compares keys in `.env` (or specified file) against `.env.example`
+- Lists any keys that exist in the env file but are missing from the example file
+- Shows truncated values for context (first 50 characters)
+- Doesn't require app name, environment, or project-id (works offline)
+
+**Example output:**
+```
+🔍 Checking for keys in .env that are missing from .env.example...
+
+⚠️  Found 2 key(s) in .env that are missing from .env.example:
+
+  - NEW_API_KEY=abc123...
+  - FEATURE_FLAG=true
+
+💡 Consider adding these keys to .env.example to keep it up to date.
+```
+
+**Use cases:**
+- Pre-commit validation to ensure `.env.example` stays current
+- Onboarding checklist: verify new developers have all required keys
+- Documentation maintenance: find undocumented environment variables
 
 ### Creating Individual Secrets
 ```bash

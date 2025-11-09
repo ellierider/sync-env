@@ -33,7 +33,7 @@ Complete remaining items testing checklist:
 - Implement secret validation (check for required keys)
 - Add `--verbose` flag for detailed logging
 - Support for `.env.local` override files (for developer-specific values)
-- Add `--check-example` to list keys in .env that are missing from .env.example
+- ✅ Add `--check-example` to list keys in .env that are missing from .env.example
 - Sort .env to match .env.example (should prompt to copy any missing key names into .env.example)
 
 ## 5. Security Enhancements (Medium Priority)
